@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroSustain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Variables & Reset */
+        :root {
+            --bg: #060612;
+            --panel: #0b1020;
+            --accent: #ff6a00;
+            --accent-2: #00b3ff;
+            --muted: #9aa6bf;
+            --glass: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --max-width: 1200px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            color: #e9eef8;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(0, 11, 30, 0.45), transparent 10%), 
+                        linear-gradient(180deg, var(--bg) 0%, #05050b 100%);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Background Elements */
+        .stars {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(#fff 0.8px, transparent 0), 
+                             radial-gradient(#fff 0.6px, transparent 0);
+            background-position: 10% 20%, 40% 60%;
+            background-size: 500px 500px, 300px 300px;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+.card-link:hover .p-card {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+        /* Layout container */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Navigation */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0;
+        }
+
+        .nav-left {
+            font-family: Orbitron, sans-serif;
+            letter-spacing: 1px;
+            color: var(--accent-2);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #fff;
+        }
+
+        .cta {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            color: var(--accent);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cta:hover {
+            background: rgba(255, 106, 0, 0.1);
+            border-color: rgba(255, 106, 0, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 60px 0;
+            position: relative;
+            min-height: 80vh;
+        }
+
+        .hero-left {
+            max-width: 100%;
+            position: relative;
+            z-index: 5;
+        }
+
+        h1 {
+            font-family: Orbitron, sans-serif;
+            font-weight: 900;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.1;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        h1 .accent {
+            color: var(--accent);
+        }
+
+        .tagline {
+            margin-top: 24px;
+            color: var(--muted);
+            max-width: 56ch;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .explore-btn {
+            display: inline-block;
+            margin-top: 32px;
+            padding: 14px 28px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .explore-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 106, 0, 0.2);
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        /* 3D Model Container - BORDERLESS */
+        .model-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            overflow: visible !important;
+        }
+
+        #threejs-canvas {
+            width: 100%;
+            height: 100%;
+            /* REMOVED: border-radius, background, border, box-shadow */
+            background: transparent !important;
+            overflow: visible !important;
+        }
+
+        /* Planet cards row */
+        .planet-cards {
+            display: flex;
+            gap: 18px;
+            margin-top: 40px;
+        }
+
+        .p-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--card-border);
+            width: 140px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .p-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 106, 0, 0.3);
+        }
+
+        .p-card-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .p-card h4 {
+            margin: 0 0 6px;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .p-card p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Sections */
+        section {
+            padding: 60px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 36px;
+            align-items: start;
+        }
+
+        /* About team cards */
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .team-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: var(--panel);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 20px;
+        }
+
+        .team-meta h5 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .team-meta p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* Feature cards */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .feature-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border-radius: 12px;
+            padding: 22px;
+            border: 1px solid var(--card-border);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        /* Research area */
+        .research-img {
+            width: 100%;
+            height: 320px;
+            border-radius: 12px;
+            background: #070707;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Discover full-width image */
+        .discover-img {
+            width: 100%;
+            height: 480px;
+            border-radius: 12px;
+            background: #06060b;
+            margin-top: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 28px 0;
+            color: rgba(255, 255, 255, 0.06);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        /* Reveal animation helper */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .hero {
+                gap: 40px;
+            }
+
+            .model-container {
+                height: 450px;
+            }
+
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 40px 0;
+            }
+
+            .model-container {
+                height: 400px;
+                order: -1;
+            }
+
+            .planet-cards {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 16px;
+            }
+
+            .hero {
+                min-height: auto;
+                padding: 30px 0;
+            }
+
+            .model-container {
+                height: 350px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .planet-cards {
+                justify-content: space-between;
+            }
+
+            .p-card {
+                width: calc(33.333% - 12px);
+                min-width: 100px;
+            }
+
+            .p-card-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" aria-hidden="true"></div>
+    <div class="container">
+        <!-- Header / Nav -->
+        <header>
+        <a href="NASA.html"class="card-link">
+            <div class="nav-left">NASA Space Apps</div>
+        </a>
+
+        </header>
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="home">
+            <div class="hero-left">
+                <h1 class="reveal">AstroSustain <span class="accent">Trash</span><br>To <span class="accent">Stash</span></h1>
+                <p class="tagline reveal">
+                    On Earth, waste is taken away. But on Mars, nothing can be wasted.
+                    Our mission: transform trash into tools, bricks, insulation, and fuel — 
+                    building the future of life beyond Earth.
+                </p>
+
+                <a class="explore-btn reveal" href="#discover">Explore Mission</a>
+
+                <div class="planet-cards reveal">
+                    <div class="p-card">
+                        <div class="p-card-icon">🛰️</div>
+                        <h4> powered by a web platform </h4>
+                        <p>Earth-like</p>
+                    </div>
+                    <div class="p-card">
+                        <div class="p-card-icon">🔭</div>
+                        <h4> equipped with computer vision model</h4>
+                        <p>Mars-like</p>
+                    </div>
+                    <div class="p-card">
+                        <div class="p-card-icon">📚</div>
+                        <h4>backed up with a Resource Library</h4>
+                        <p>Data-like</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Model Container - Now borderless -->
+            <div class="model-container reveal">
+                <canvas id="threejs-canvas"></canvas>
+            </div>
+        </section>
+
+        </section>
+
+       
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Helper: intersection observer for reveal
+        (function () {
+            const opts = { threshold: 0.12 };
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(ent => {
+                    if (ent.isIntersecting) {
+                        ent.target.classList.add('is-visible');
+                        io.unobserve(ent.target);
+                    }
+                });
+            }, opts);
+
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        })();
+
+        // Smooth anchor scrolling for nav links
+        (function () {
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    const href = a.getAttribute('href');
+                    if (href.length > 1) {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        })();
+    </script>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // --- 1. Setup Scene, Camera, Renderer ---
+        const scene = new THREE.Scene();
+        
+        // Get the model container for proper sizing
+        const modelContainer = document.querySelector('.model-container');
+        const canvas = document.getElementById('threejs-canvas');
+        
+        // Fixed isometric camera
+        const camera = new THREE.PerspectiveCamera(45, modelContainer.clientWidth / modelContainer.clientHeight, 0.1, 1000);
+        
+        // Set camera position - adjusted for better PC view
+        camera.position.set(6, 4, 6);
+        camera.lookAt(0, 0, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ 
+            antialias: true,
+            canvas: canvas,
+            alpha: true,
+            premultipliedAlpha: false
+        });
+        
+        // Set size to match the container
+        renderer.setSize(modelContainer.clientWidth, modelContainer.clientHeight);
+        renderer.setClearColor(0x000000, 0); // Fully transparent background
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        
+        // --- 2. Add Lighting ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+
+        const fillLight = new THREE.DirectionalLight(0xff6a00, 0.4);
+        fillLight.position.set(-3, 2, -3);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0x00b3ff, 0.3);
+        rimLight.position.set(-2, -1, -4);
+        scene.add(rimLight);
+
+        // --- 3. Animation Mixer ---
+        let mixer = null;
+        let model = null;
+
+        // --- 4. Load the GLB Model ---
+        const loader = new GLTFLoader();
+
+        loader.load(
+            'models/nasa_curiosity_clean.glb',
+            function (gltf) {
+                model = gltf.scene;
+                
+                // Center the model properly
+                const box = new THREE.Box3().setFromObject(model);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                
+                // Center the model
+                model.position.x = -center.x;
+                model.position.y = -center.y;
+                model.position.z = -center.z;
+                
+                // Scale based on screen size for better responsiveness
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scale = window.innerWidth > 768 ? 3.5 / maxDim : 2.5 / maxDim;
+                model.scale.multiplyScalar(scale);
+                
+                // MULTIPLY SIZE BY 1.2 (20% larger)
+                model.scale.multiplyScalar(1.2);
+                
+                // Position adjustments for PC view
+                if (window.innerWidth > 768) {
+                    model.position.y += 0.8;
+                    model.position.x += 0.5;
+                } else {
+                    model.position.y += 0.3;
+                    model.position.x += 0.2;
+                }
+                
+                // Add rotation
+                model.rotation.y = Math.PI / 15;
+                
+                scene.add(model);
+                console.log('NASA Curiosity Rover model loaded successfully!');
+
+                // Handle animations
+                if (gltf.animations && gltf.animations.length > 0) {
+                    console.log(`Found ${gltf.animations.length} animation(s)`);
+                    mixer = new THREE.AnimationMixer(model);
+                    gltf.animations.forEach((clip) => {
+                        const action = mixer.clipAction(clip);
+                        action.play();
+                    });
+                } else {
+                    console.log('No animations found in the model');
+                    // Add idle rotation
+                    const clock = new THREE.Clock();
+                    function idleRotate() {
+                        if (model && !mixer) {
+                            const delta = clock.getDelta();
+                            model.rotation.y += delta * 0.2;
+                        }
+                        requestAnimationFrame(idleRotate);
+                    }
+                    idleRotate();
+                }
+            },
+            function (xhr) {
+                console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+            },
+            function (error) {
+                console.error('An error occurred loading the NASA Curiosity Rover model', error);
+                // Fallback: create a placeholder if the model fails to load
+                createPlaceholderModel();
+            }
+        );
+
+        // --- 5. Animation Loop ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            
+            if (mixer) {
+                mixer.update(delta);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+        
+        // Handle window resizing
+        function handleResize() {
+            camera.aspect = modelContainer.clientWidth / modelContainer.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(modelContainer.clientWidth, modelContainer.clientHeight);
+            
+            // Adjust model scale and position on resize
+            if (model) {
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scale = window.innerWidth > 768 ? 3.5 / maxDim : 2.5 / maxDim;
+                
+                model.scale.set(scale, scale, scale);
+                
+                // MULTIPLY SIZE BY 1.2 (20% larger)
+                model.scale.multiplyScalar(1.2);
+                
+                if (window.innerWidth > 768) {
+                    model.position.y = 0.8;
+                    model.position.x = 0.5;
+                } else {
+                    model.position.y = 0.3;
+                    model.position.x = 0.2;
+                }
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        // Handle container resizing
+        const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                handleResize();
+            }
+        });
+
+        resizeObserver.observe(modelContainer);
+        
+        // Placeholder model function (fallback)
+        function createPlaceholderModel() {
+            // Create a group to hold our placeholder model
+            const group = new THREE.Group();
+            
+            // Main rover body
+            const bodyGeometry = new THREE.BoxGeometry(2, 0.8, 1.2);
+            const bodyMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x444444,
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = 0.4;
+            group.add(body);
+            
+            // Rover cabin
+            const cabinGeometry = new THREE.BoxGeometry(1.2, 0.6, 1);
+            const cabinMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x222222,
+                metalness: 0.5,
+                roughness: 0.4
+            });
+            const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
+            cabin.position.set(0, 1.1, 0);
+            group.add(cabin);
+            
+            // Wheels
+            const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.2, 16);
+            const wheelMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x111111,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            
+            const wheelPositions = [
+                [-1.2, 0.4, 0.7], [1.2, 0.4, 0.7],
+                [-1.2, 0.4, -0.7], [1.2, 0.4, -0.7]
+            ];
+            
+            wheelPositions.forEach(pos => {
+                const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(pos[0], pos[1], pos[2]);
+                group.add(wheel);
+            });
+            
+            // Camera mast
+            const mastGeometry = new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8);
+            const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x333333 });
+            const mast = new THREE.Mesh(mastGeometry, mastMaterial);
+            mast.position.set(0, 1.8, 0.3);
+            group.add(mast);
+            
+            // Camera head
+            const cameraHeadGeometry = new THREE.SphereGeometry(0.15, 8, 6);
+            const cameraHeadMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x00b3ff,
+                emissive: 0x003366
+            });
+            const cameraHead = new THREE.Mesh(cameraHeadGeometry, cameraHeadMaterial);
+            cameraHead.position.set(0, 2.6, 0.3);
+            group.add(cameraHead);
+            
+            // Solar panels
+            const panelGeometry = new THREE.BoxGeometry(1.8, 0.05, 1);
+            const panelMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x0066cc,
+                metalness: 0.9,
+                roughness: 0.1
+            });
+            const panel = new THREE.Mesh(panelGeometry, panelMaterial);
+            panel.position.set(0, 0.9, 0);
+            group.add(panel);
+            
+            // MULTIPLY SIZE BY 1.2 for placeholder (20% larger)
+            group.scale.set(0.96, 0.96, 0.96);
+            
+            model = group;
+            scene.add(model);
+            console.log('Placeholder model created with 1.2x size!');
+        }
+    </script>
+</body>
+</html>
